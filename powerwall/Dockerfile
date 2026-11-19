@@ -1,4 +1,4 @@
-FROM ghcr.io/home-assistant/base:3.22
+FROM ghcr.io/home-assistant/base:latest
 
 RUN apk add --no-cache python3 py3-pip \
     && python3 -m venv /opt/venv

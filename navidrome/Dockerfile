@@ -1,14 +1,15 @@
-ARG BUILD_FROM
-FROM $BUILD_FROM
+FROM ghcr.io/home-assistant/base:latest
 
-ARG BUILD_ARCH
-ARG NAVIDROME_VERSION
+ARG NAVIDROME_VERSION=0.64.2
 RUN apk add --no-cache ffmpeg pwgen \
-    && ARCH="${BUILD_ARCH}" \
-    && if [[ "${BUILD_ARCH}" = "aarch64" ]]; then ARCH="arm64"; fi \
+    && case "$(uname -m)" in \
+        aarch64) ARCH="arm64" ;; \
+        x86_64) ARCH="amd64" ;; \
+        *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;; \
+    esac \
     && URL="https://github.com/navidrome/navidrome/releases/download/v${NAVIDROME_VERSION}/navidrome_${NAVIDROME_VERSION}_linux_${ARCH}.tar.gz" \
     && echo "Downloading ${URL}..." \
-    && curl -L -s "${URL}" | tar -zxvf - navidrome -C / \
+    && curl -fsSL "${URL}" | tar -zxvf - navidrome -C / \
     && chmod +x /navidrome
 
 COPY rootfs /

@@ -18,7 +18,7 @@ jobs:
       - name: Get current version
         id: current
         run: |
-          version=$(grep 'NAVIDROME_VERSION:' navidrome/build.yaml | awk '{print $2}')
+          version=$(grep '^ARG NAVIDROME_VERSION=' navidrome/Dockerfile | cut -d= -f2)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Get latest Navidrome release
@@ -33,7 +33,7 @@ jobs:
         if: steps.current.outputs.version != steps.latest.outputs.version
         run: |
           new_navidrome="${{ steps.latest.outputs.version }}"
-          sed -i "s/NAVIDROME_VERSION: .*/NAVIDROME_VERSION: ${new_navidrome}/" navidrome/build.yaml
+          sed -i "s/^ARG NAVIDROME_VERSION=.*/ARG NAVIDROME_VERSION=${new_navidrome}/" navidrome/Dockerfile
 
           addon_version=$(grep '^version:' navidrome/config.yaml | awk '{print $2}')
           IFS='.' read -r major minor patch <<< "$addon_version"
@@ -50,7 +50,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch"
-          git add navidrome/build.yaml navidrome/config.yaml
+          git add navidrome/Dockerfile navidrome/config.yaml
           git commit -m "Bump Navidrome to ${new_navidrome}"
           git push -f origin "$branch"
           gh pr create \
