@@ -1,6 +1,6 @@
 FROM ghcr.io/home-assistant/base:latest
 
-ARG NAVIDROME_VERSION=0.64.2
+ARG NAVIDROME_VERSION=0.65.0
 RUN apk add --no-cache ffmpeg pwgen \
     && case "$(uname -m)" in \
         aarch64) ARCH="arm64" ;; \
